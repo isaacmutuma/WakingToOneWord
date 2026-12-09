@@ -1,7 +1,6 @@
 # Waking to One Word
 
-Keyword spotting on Speech Commands v0.02. AI Programming (CB2001103), Final Group Project 8, Group 8.
-
+Keyword spotting on Speech Commands v0.02. 
 **Question.** How reliably can a small model recognise ten spoken keywords (*yes, no, up, down, left, right, on, off, stop, go*), and how often does it fire on words it was never meant to respond to?
 
 **Answer.** A 242k-parameter CNN on log-mel spectrograms reaches **86.89% keyword accuracy** at a **1.77% false-wake rate** on the test set (threshold τ = 0.67, chosen on validation for a 1% false-wake target). The same fully connected network scores 0.05% on the raw waveform and 77.98% on the log-mel spectrogram, so the input representation does most of the work.
