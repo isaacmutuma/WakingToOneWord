@@ -1,0 +1,569 @@
+{
+ "splits": [
+  {
+   "split": "train",
+   "clips": 84843,
+   "speakers": 2112,
+   "words": 35,
+   "shorter than 16000": 8479,
+   "share shorter (%)": 9.99,
+   "longer than 16000": 0,
+   "unknown share (%)": 63.73
+  },
+  {
+   "split": "val",
+   "clips": 9981,
+   "speakers": 256,
+   "words": 35,
+   "shorter than 16000": 1034,
+   "share shorter (%)": 10.36,
+   "longer than 16000": 0,
+   "unknown share (%)": 62.9
+  },
+  {
+   "split": "test",
+   "clips": 11005,
+   "speakers": 250,
+   "words": 35,
+   "shorter than 16000": 922,
+   "share shorter (%)": 8.38,
+   "longer than 16000": 0,
+   "unknown share (%)": 62.98
+  }
+ ],
+ "test_table": [
+  {
+   "model": "Majority (always unknown)",
+   "decision": "argmax",
+   "params": 0,
+   "keyword_acc": 0.0,
+   "false_wake": 0.0
+  },
+  {
+   "model": "MLP raw waveform",
+   "decision": "argmax",
+   "params": 4164875,
+   "keyword_acc": 0.0004909180166912126,
+   "false_wake": 0.0015870725725003606
+  },
+  {
+   "model": "MLP log-mel",
+   "decision": "argmax",
+   "params": 1103115,
+   "keyword_acc": 0.7798232695139912,
+   "false_wake": 0.03837830038955418
+  },
+  {
+   "model": "SmallCNN",
+   "decision": "argmax",
+   "params": 242027,
+   "keyword_acc": 0.8981345115365734,
+   "false_wake": 0.032462848073871016
+  },
+  {
+   "model": "SmallCNN",
+   "decision": "tau=0.67",
+   "params": 242027,
+   "keyword_acc": 0.8689248895434463,
+   "false_wake": 0.01774635694704949
+  },
+  {
+   "model": "SmallCNN + class weights",
+   "decision": "argmax",
+   "params": 242027,
+   "keyword_acc": 0.8799705449189985,
+   "false_wake": 0.07112970711297072
+  },
+  {
+   "model": "SmallCNN + class weights",
+   "decision": "tau=0.91",
+   "params": 242027,
+   "keyword_acc": 0.7906234658811978,
+   "false_wake": 0.014139373827730487
+  }
+ ],
+ "headline": {
+  "model": "SmallCNN",
+  "tau": 0.67,
+  "keyword_acc": 0.8689248895434463,
+  "false_wake": 0.01774635694704949,
+  "params": 242027
+ },
+ "per_class": [
+  {
+   "class": "yes",
+   "precision": 0.993,
+   "recall": 0.714,
+   "f1": 0.831,
+   "support": 419
+  },
+  {
+   "class": "no",
+   "precision": 0.958,
+   "recall": 0.901,
+   "f1": 0.929,
+   "support": 405
+  },
+  {
+   "class": "up",
+   "precision": 0.958,
+   "recall": 0.92,
+   "f1": 0.939,
+   "support": 425
+  },
+  {
+   "class": "down",
+   "precision": 0.905,
+   "recall": 0.936,
+   "f1": 0.92,
+   "support": 406
+  },
+  {
+   "class": "left",
+   "precision": 0.963,
+   "recall": 0.951,
+   "f1": 0.957,
+   "support": 412
+  },
+  {
+   "class": "right",
+   "precision": 0.994,
+   "recall": 0.848,
+   "f1": 0.916,
+   "support": 396
+  },
+  {
+   "class": "on",
+   "precision": 0.821,
+   "recall": 0.952,
+   "f1": 0.882,
+   "support": 396
+  },
+  {
+   "class": "off",
+   "precision": 0.942,
+   "recall": 0.766,
+   "f1": 0.845,
+   "support": 402
+  },
+  {
+   "class": "stop",
+   "precision": 0.971,
+   "recall": 0.978,
+   "f1": 0.975,
+   "support": 411
+  },
+  {
+   "class": "go",
+   "precision": 0.954,
+   "recall": 0.721,
+   "f1": 0.822,
+   "support": 402
+  },
+  {
+   "class": "unknown",
+   "precision": 0.94,
+   "recall": 0.982,
+   "f1": 0.96,
+   "support": 6931
+  }
+ ],
+ "confused_pairs": [
+  {
+   "true": "off",
+   "predicted": "on",
+   "count": 35
+  },
+  {
+   "true": "go",
+   "predicted": "down",
+   "count": 19
+  },
+  {
+   "true": "go",
+   "predicted": "no",
+   "count": 12
+  },
+  {
+   "true": "off",
+   "predicted": "up",
+   "count": 7
+  },
+  {
+   "true": "on",
+   "predicted": "down",
+   "count": 5
+  },
+  {
+   "true": "yes",
+   "predicted": "down",
+   "count": 4
+  },
+  {
+   "true": "up",
+   "predicted": "stop",
+   "count": 2
+  },
+  {
+   "true": "down",
+   "predicted": "no",
+   "count": 2
+  }
+ ],
+ "misses": [
+  {
+   "keyword": "yes",
+   "test clips": 419,
+   "missed as unknown": 112,
+   "wrong keyword": 8,
+   "missed as unknown (%)": 26.7
+  },
+  {
+   "keyword": "no",
+   "test clips": 405,
+   "missed as unknown": 38,
+   "wrong keyword": 2,
+   "missed as unknown (%)": 9.4
+  },
+  {
+   "keyword": "up",
+   "test clips": 425,
+   "missed as unknown": 31,
+   "wrong keyword": 3,
+   "missed as unknown (%)": 7.3
+  },
+  {
+   "keyword": "down",
+   "test clips": 406,
+   "missed as unknown": 24,
+   "wrong keyword": 2,
+   "missed as unknown (%)": 5.9
+  },
+  {
+   "keyword": "left",
+   "test clips": 412,
+   "missed as unknown": 18,
+   "wrong keyword": 2,
+   "missed as unknown (%)": 4.4
+  },
+  {
+   "keyword": "right",
+   "test clips": 396,
+   "missed as unknown": 60,
+   "wrong keyword": 0,
+   "missed as unknown (%)": 15.2
+  },
+  {
+   "keyword": "on",
+   "test clips": 396,
+   "missed as unknown": 13,
+   "wrong keyword": 6,
+   "missed as unknown (%)": 3.3
+  },
+  {
+   "keyword": "off",
+   "test clips": 402,
+   "missed as unknown": 52,
+   "wrong keyword": 42,
+   "missed as unknown (%)": 12.9
+  },
+  {
+   "keyword": "stop",
+   "test clips": 411,
+   "missed as unknown": 9,
+   "wrong keyword": 0,
+   "missed as unknown (%)": 2.2
+  },
+  {
+   "keyword": "go",
+   "test clips": 402,
+   "missed as unknown": 81,
+   "wrong keyword": 31,
+   "missed as unknown (%)": 20.1
+  }
+ ],
+ "false_wake_by_word": [
+  {
+   "word": "five",
+   "clips": 445,
+   "false_wakes": 25,
+   "rate (%)": 5.62,
+   "fired as": "on x23, down x2"
+  },
+  {
+   "word": "forward",
+   "clips": 155,
+   "false_wakes": 12,
+   "rate (%)": 7.74,
+   "fired as": "on x10, down x2"
+  },
+  {
+   "word": "eight",
+   "clips": 408,
+   "false_wakes": 11,
+   "rate (%)": 2.7,
+   "fired as": "up x4, off x4, go x2, left x1"
+  },
+  {
+   "word": "four",
+   "clips": 400,
+   "false_wakes": 11,
+   "rate (%)": 2.75,
+   "fired as": "on x10, off x1"
+  },
+  {
+   "word": "learn",
+   "clips": 161,
+   "false_wakes": 9,
+   "rate (%)": 5.59,
+   "fired as": "left x9"
+  },
+  {
+   "word": "cat",
+   "clips": 194,
+   "false_wakes": 9,
+   "rate (%)": 4.64,
+   "fired as": "go x5, stop x3, off x1"
+  },
+  {
+   "word": "two",
+   "clips": 424,
+   "false_wakes": 8,
+   "rate (%)": 1.89,
+   "fired as": "go x7, stop x1"
+  },
+  {
+   "word": "house",
+   "clips": 191,
+   "false_wakes": 7,
+   "rate (%)": 3.66,
+   "fired as": "off x5, stop x1, yes x1"
+  },
+  {
+   "word": "dog",
+   "clips": 220,
+   "false_wakes": 6,
+   "rate (%)": 2.73,
+   "fired as": "stop x3, down x3"
+  },
+  {
+   "word": "follow",
+   "clips": 172,
+   "false_wakes": 5,
+   "rate (%)": 2.91,
+   "fired as": "on x3, up x1, off x1"
+  },
+  {
+   "word": "wow",
+   "clips": 206,
+   "false_wakes": 3,
+   "rate (%)": 1.46,
+   "fired as": "down x1, no x1, left x1"
+  },
+  {
+   "word": "bed",
+   "clips": 207,
+   "false_wakes": 3,
+   "rate (%)": 1.45,
+   "fired as": "down x1, off x1, left x1"
+  },
+  {
+   "word": "nine",
+   "clips": 408,
+   "false_wakes": 2,
+   "rate (%)": 0.49,
+   "fired as": "down x1, right x1"
+  },
+  {
+   "word": "one",
+   "clips": 399,
+   "false_wakes": 2,
+   "rate (%)": 0.5,
+   "fired as": "on x1, left x1"
+  },
+  {
+   "word": "backward",
+   "clips": 165,
+   "false_wakes": 2,
+   "rate (%)": 1.21,
+   "fired as": "off x1, up x1"
+  },
+  {
+   "word": "happy",
+   "clips": 203,
+   "false_wakes": 2,
+   "rate (%)": 0.99,
+   "fired as": "up x2"
+  },
+  {
+   "word": "marvin",
+   "clips": 195,
+   "false_wakes": 1,
+   "rate (%)": 0.51,
+   "fired as": "right x1"
+  },
+  {
+   "word": "seven",
+   "clips": 406,
+   "false_wakes": 1,
+   "rate (%)": 0.25,
+   "fired as": "stop x1"
+  },
+  {
+   "word": "sheila",
+   "clips": 212,
+   "false_wakes": 1,
+   "rate (%)": 0.47,
+   "fired as": "stop x1"
+  },
+  {
+   "word": "six",
+   "clips": 394,
+   "false_wakes": 1,
+   "rate (%)": 0.25,
+   "fired as": "up x1"
+  },
+  {
+   "word": "tree",
+   "clips": 193,
+   "false_wakes": 1,
+   "rate (%)": 0.52,
+   "fired as": "off x1"
+  },
+  {
+   "word": "zero",
+   "clips": 418,
+   "false_wakes": 1,
+   "rate (%)": 0.24,
+   "fired as": "down x1"
+  },
+  {
+   "word": "three",
+   "clips": 405,
+   "false_wakes": 0,
+   "rate (%)": 0.0,
+   "fired as": ""
+  },
+  {
+   "word": "visual",
+   "clips": 165,
+   "false_wakes": 0,
+   "rate (%)": 0.0,
+   "fired as": ""
+  },
+  {
+   "word": "bird",
+   "clips": 185,
+   "false_wakes": 0,
+   "rate (%)": 0.0,
+   "fired as": ""
+  }
+ ],
+ "short_vs_full": [
+  {
+   "clips": "shorter than 1 s",
+   "keyword clips": 299,
+   "keyword acc": 0.7558528428093646,
+   "unknown clips": 623,
+   "false-wake": 0.024077046548956663
+  },
+  {
+   "clips": "full 1 s",
+   "keyword clips": 3775,
+   "keyword acc": 0.8778807947019868,
+   "unknown clips": 6308,
+   "false-wake": 0.017121116043119847
+  }
+ ],
+ "confidence": [
+  {
+   "group": "correct keyword detections",
+   "median top probability": 0.9995343685150146
+  },
+  {
+   "group": "false wakes at argmax",
+   "median top probability": 0.6888711452484131
+  }
+ ],
+ "stretch_resnet": [
+  {
+   "model": "SmallCNN",
+   "params": 242027,
+   "tau (val)": 0.67,
+   "val_keyword_acc": 0.8768566027545234,
+   "val_false_wake": 0.009875756610385472,
+   "test_keyword_acc": 0.8689248895434463,
+   "test_false_wake": 0.01774635694704949
+  },
+  {
+   "model": "ResNet-18 unchanged",
+   "params": 11182155,
+   "tau (val)": 0.0,
+   "val_keyword_acc": 0.9200648123143397,
+   "val_false_wake": 0.006530742274609748,
+   "test_keyword_acc": 0.8733431516936672,
+   "test_false_wake": 0.016880680998412927
+  },
+  {
+   "model": "ResNet-18 unchanged (argmax)",
+   "params": 11182155,
+   "tau (val)": 0.0,
+   "val_keyword_acc": 0.9200648123143397,
+   "val_false_wake": 0.006530742274609748,
+   "test_keyword_acc": 0.8733431516936672,
+   "test_false_wake": 0.016880680998412927
+  }
+ ],
+ "stretch_heldout": {
+  "words": [
+   "backward",
+   "cat",
+   "forward",
+   "tree",
+   "wow"
+  ],
+  "table": [
+   {
+    "model": "SmallCNN (saw all words), tau=0.67",
+    "keyword acc": 0.8689248895434463,
+    "false-wake on the 5 held-out words": 0.029572836801752465,
+    "false-wake on the other 20 unknown words": 0.015952143569292122,
+    "held-out clips": 913
+   },
+   {
+    "model": "SmallCNN, 5 words held out, tau=0.55",
+    "keyword acc": 0.8978890525282278,
+    "false-wake on the 5 held-out words": 0.06352683461117196,
+    "false-wake on the other 20 unknown words": 0.016782984380192757,
+    "held-out clips": 913
+   }
+  ],
+  "per_word": [
+   {
+    "word": "backward",
+    "saw it: false-wake (%)": 1.21,
+    "held out: false-wake (%)": 3.64
+   },
+   {
+    "word": "cat",
+    "saw it: false-wake (%)": 4.64,
+    "held out: false-wake (%)": 16.49
+   },
+   {
+    "word": "forward",
+    "saw it: false-wake (%)": 7.74,
+    "held out: false-wake (%)": 5.81
+   },
+   {
+    "word": "tree",
+    "saw it: false-wake (%)": 0.52,
+    "held out: false-wake (%)": 0.52
+   },
+   {
+    "word": "wow",
+    "saw it: false-wake (%)": 1.46,
+    "held out: false-wake (%)": 4.85
+   }
+  ]
+ }
+}

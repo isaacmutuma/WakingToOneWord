@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Group 8 · Waking to One Word</title>
+<style>
+  @page { size: A4; margin: 18mm 17mm 18mm 17mm; }
+  body { font-family: "Charter", "Georgia", serif; font-size: 10.4pt; line-height: 1.42; color: #1a1a1a; }
+  h1 { font-size: 19pt; margin: 0 0 2px; color: #14213d; }
+  h2 { font-size: 13pt; color: #14213d; border-bottom: 1.5px solid #14213d; padding-bottom: 2px; margin: 18px 0 7px; break-after: avoid; }
+  h3 { font-size: 11pt; margin: 12px 0 4px; color: #14213d; break-after: avoid; }
+  p { margin: 5px 0 7px; text-align: justify; }
+  .sub { color: #555; margin-bottom: 10px; }
+  table { border-collapse: collapse; width: 100%; margin: 6px 0 10px; font-size: 9.3pt; break-inside: avoid; }
+  th, td { border-bottom: 1px solid #ccc; padding: 3px 6px; text-align: left; vertical-align: top; }
+  th { background: #eef1f6; border-bottom: 1.5px solid #14213d; }
+  td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
+  tr.hl td { background: #fff6d6; font-weight: 600; }
+  .members td { border: none; padding: 1px 6px; }
+  figure { margin: 8px 0 12px; text-align: center; break-inside: avoid; }
+  figure img { max-width: 100%; }
+  figcaption { font-size: 9pt; color: #444; margin-top: 3px; text-align: left; }
+  .box { border: 1px solid #14213d; background: #f6f8fb; padding: 7px 10px; margin: 8px 0 10px; break-inside: avoid; }
+  code { font-family: Menlo, monospace; font-size: 8.8pt; }
+  .small { font-size: 9pt; color: #444; }
+  .pb { break-before: page; }
+  ul { margin: 4px 0 8px 18px; padding: 0; } li { margin: 2px 0; }
+</style>
+</head>
+<body>
+
+<h1>Waking to One Word</h1>
+<div class="sub">AI Programming (CB2001103) · Final Group Project 8 · Group 8 · Email subject <code>Group8_WakingToOneWord</code></div>
+
+<table class="members">
+<tr><td>202600401</td><td>LOPES JOANA (lead)</td><td>202600402</td><td>GAGNY JOSEPH FRANCOIS PAUL ANDRE MARIE</td></tr>
+<tr><td>202600406</td><td>BERTHAT ALIX CECILE LUCIENNE LEONIE</td><td>202600407</td><td>MACHIRANT RAFAEL SAMUEL</td></tr>
+<tr><td>202555404</td><td>Mutuma Isaac Gitonga</td><td>202555337</td><td>서민수</td></tr>
+<tr><td>202555457</td><td>MAKSATOV BEKNAZAR</td><td></td><td></td></tr>
+</table>
+
+<div class="box">
+<b>Answer in one paragraph.</b> A 242k-parameter CNN on log-mel spectrograms recognises the ten keywords with
+<b>86.9% keyword accuracy</b> while firing on <b>1.77%</b> of the non-keyword clips in the test set (threshold τ = 0.67, chosen on validation
+for a 1% false-wake target). The representation is what makes this possible: the <i>same</i> fully connected network scores 0.05% on the raw waveform
+and 78.0% on the log-mel spectrogram. Two results limit the claim. The false-wake rate we tuned to 0.99% on validation came out at 1.77% on test,
+and for five words the model never saw in training the false-wake rate doubled (3.0% → 6.4%). The model is reliable on words it has heard and
+noticeably less reliable on words it has not.
+</div>
+
+<h2>1. The problem</h2>
+<p>A device listens continuously and must react to ten spoken commands (<i>yes, no, up, down, left, right, on, off, stop, go</i>). It cannot send audio
+to a server, so the model has to be small, and it must almost never trigger by accident: a device that wakes at random is worse than one that is
+slightly deaf. Our question: <b>how reliably can a small model recognise the ten keywords, and how often does it fire on words it was never meant to respond to?</b></p>
+
+<h3>Metrics (fixed before any results)</h3>
+<ul>
+<li><b>Keyword accuracy:</b> of the test clips whose true label is a keyword, the share given the <i>correct</i> keyword. Predicting <i>unknown</i> counts as wrong.</li>
+<li><b>False-wake rate:</b> of the test clips whose true label is <i>unknown</i>, the share given <i>any</i> keyword.</li>
+</ul>
+<p>The two mistakes do not cost the same. A missed command is repeated by the user; a false wake happens without anyone speaking to the device and
+destroys trust in it. The false-wake rate therefore decides whether the model ships, and keyword accuracy is maximised subject to it.
+Neither number alone is enough: the majority baseline scores a perfect 0% false-wake rate and 0% keyword accuracy.
+Because 63% of clips are <i>unknown</i>, plain accuracy would reward a deaf device, so we do not use it. Per-class precision and recall are in Table 3.</p>
+
+<h2>2. The data</h2>
+<p>Speech Commands v0.02: 105,829 one-second recordings at 16 kHz of 35 words by 2,618 speakers. We use eleven classes: the ten keywords and one
+<i>unknown</i> class holding the other 25 words. We use the official <code>subset=</code> splits. We checked that they share no speaker
+(0 speakers in common for every pair of splits).</p>
+<table>
+<tr><th>split</th><th class="n">clips</th><th class="n">speakers</th><th class="n">clips shorter than 16,000 samples</th><th class="n">longer</th><th class="n">unknown share</th></tr>
+<tr><td>training</td><td class="n">84,843</td><td class="n">2,112</td><td class="n">8,479 (9.99%)</td><td class="n">0</td><td class="n">63.73%</td></tr>
+<tr><td>validation</td><td class="n">9,981</td><td class="n">256</td><td class="n">1,034 (10.36%)</td><td class="n">0</td><td class="n">62.90%</td></tr>
+<tr><td>test</td><td class="n">11,005</td><td class="n">250</td><td class="n">922 (8.38%)</td><td class="n">0</td><td class="n">62.98%</td></tr>
+</table>
+<p class="small">Table 1. Splits. Each keyword has 2,948–3,228 training clips; <i>unknown</i> has 54,074.</p>
+<p><b>Padding.</b> Every clip is padded with zeros at the end, or trimmed, to exactly 16,000 samples before batching. About one clip in ten is shorter
+than one second (counts above); none were dropped, and none was longer. We read the files with <code>soundfile</code> (the fallback the project page
+allows), which removes the dependency on <code>torchcodec</code>.</p>
+
+<h2>3. Baselines</h2>
+<p><b>Majority class.</b> The most common training class is <i>unknown</i>. Always predicting it gives <b>0% keyword accuracy and 0% false-wake rate</b>
+on both validation and test.</p>
+<p><b>Fully connected network on the raw waveform.</b> An MLP (16,000 → 256 → 256 → 11, ReLU, dropout 0.2; 4.16 M parameters), with the waveform standardised by
+one mean and standard deviation computed on the training split. It does poorly, as expected. Its validation cross-entropy is lowest at epoch 2, where it
+predicts <i>unknown</i> for almost everything (test keyword accuracy 0.05%, false wake 0.16%). Training longer makes it worse, not better
+(Figure 2): validation loss climbs, keyword accuracy creeps to about 4%, and the false-wake rate rises to about 16% by epoch 20. The model memorises
+training waveforms rather than learning words. In practical terms it is a worse device than the majority baseline.</p>
+
+<h2>4. Our model</h2>
+<figure><img src="figs/inputs.png" style="width:92%"><figcaption>Figure 1. The two inputs for the same training clip of “yes”: 16,000 raw samples, and the 40 × 101 log-mel spectrogram.</figcaption></figure>
+<p><b>Input.</b> <code>MelSpectrogram</code> (40 mel bands, 30 ms window, 10 ms hop) followed by <code>AmplitudeToDB</code> (top_db 80), giving a 40 × 101
+“picture” per clip. Each mel band is standardised with a mean and standard deviation fitted on the training split only. Features are computed on the CPU
+so they are identical on every machine.</p>
+<p><b>Network.</b> A small CNN: four 3×3 convolution blocks (32, 64, 128, 128 channels, each with batch normalisation and ReLU; 2×2 max-pooling after
+the first three), global average pooling, dropout 0.3 and one linear layer to 11 classes. <b>242,027 parameters</b>, about 0.97 MB in float32.
+During training only, each clip gets one random frequency mask (0–6 bands) and one time mask (0–15 frames), in the style of SpecAugment.</p>
+<p><b>Training.</b> AdamW (learning rate 1e-3, weight decay 1e-4), batch 256, cosine schedule, cross-entropy, 30 epochs. The seed (42) is reset before
+every model is built and the shuffling order has its own seeded generator. We keep the epoch with the lowest <b>validation</b> cross-entropy
+(epoch 20 of 30).</p>
+<p><b>Class weights.</b> With 64% <i>unknown</i> we trained an identical copy with balanced class weights (unknown 0.14, keywords 2.4–2.6), changing
+nothing else. Down-weighting <i>unknown</i> makes the model eager to fire. On validation its argmax false-wake rate was 6.0% against 2.0%, and at
+the 1% operating point its keyword accuracy was 83.1% against 87.7% (Figure 3). We therefore ship the <b>unweighted</b> model. The decision was made on
+validation; the test numbers in Table 2 agree with it.</p>
+<p><b>Operating threshold.</b> The device fires only if the top class is a keyword <i>and</i> its probability is at least τ. We chose τ on the
+<b>validation</b> split as the smallest value whose validation false-wake rate is at most 1%: <b>τ = 0.67</b> (validation: 87.7% keyword accuracy,
+0.99% false wake).</p>
+<figure><img src="figs/tradeoff_val.png" style="width:62%"><figcaption>Figure 3. Validation trade-off as τ varies; dots are the chosen operating points (1% target, dashed line). The unweighted CNN is better at every false-wake rate.</figcaption></figure>
+
+<h2>5. Results (test set, used once)</h2>
+<table>
+<tr><th>model</th><th>decision</th><th class="n">parameters</th><th class="n">keyword accuracy</th><th class="n">false-wake rate</th></tr>
+<tr><td>Majority (always unknown)</td><td>—</td><td class="n">0</td><td class="n">0.00%</td><td class="n">0.00%</td></tr>
+<tr><td>MLP, raw waveform</td><td>argmax</td><td class="n">4,164,875</td><td class="n">0.05%</td><td class="n">0.16%</td></tr>
+<tr><td>MLP, log-mel</td><td>argmax</td><td class="n">1,103,115</td><td class="n">77.98%</td><td class="n">3.84%</td></tr>
+<tr><td>SmallCNN</td><td>argmax</td><td class="n">242,027</td><td class="n">89.81%</td><td class="n">3.25%</td></tr>
+<tr class="hl"><td>SmallCNN (shipped)</td><td>τ = 0.67</td><td class="n">242,027</td><td class="n">86.89%</td><td class="n">1.77%</td></tr>
+<tr><td>SmallCNN + class weights</td><td>argmax</td><td class="n">242,027</td><td class="n">88.00%</td><td class="n">7.11%</td></tr>
+<tr><td>SmallCNN + class weights</td><td>τ = 0.91</td><td class="n">242,027</td><td class="n">79.06%</td><td class="n">1.41%</td></tr>
+<tr><td>ResNet-18 unchanged (stretch, §8)</td><td>τ = 0.00</td><td class="n">11,182,155</td><td class="n">87.33%</td><td class="n">1.69%</td></tr>
+</table>
+<p class="small">Table 2. Test results. Thresholds were chosen on validation (1% false-wake target). Keyword accuracy is over 4,074 keyword clips; false-wake rate is over 6,931 unknown clips.</p>
+<p><b>Headline.</b> The shipped CNN reaches <b>86.89% keyword accuracy at a 1.77% false-wake rate</b> on the test set. Without the threshold it would
+recognise 2.9 points more keywords but wake on 3.25% of unknown words, almost twice as often. The threshold buys a halving of false wakes for a small
+loss in accuracy, which is the right trade for this product.</p>
+<p><b>The threshold did not fully transfer.</b> τ was tuned to give 0.99% false wakes on validation; on test it gives 1.77%. The validation and test
+splits contain different speakers (256 and 250), and with about 6,300 unknown validation clips, each extra false wake moves the rate by 0.016 points.
+We report this rather than re-tuning on test. For a product it means the target needs a safety margin, or calibration on more varied data.</p>
+<table>
+<tr><th>class</th><th class="n">precision</th><th class="n">recall</th><th>class</th><th class="n">precision</th><th class="n">recall</th></tr>
+<tr><td>yes</td><td class="n">0.993</td><td class="n">0.714</td><td>on</td><td class="n">0.821</td><td class="n">0.952</td></tr>
+<tr><td>no</td><td class="n">0.958</td><td class="n">0.901</td><td>off</td><td class="n">0.942</td><td class="n">0.766</td></tr>
+<tr><td>up</td><td class="n">0.958</td><td class="n">0.920</td><td>stop</td><td class="n">0.971</td><td class="n">0.978</td></tr>
+<tr><td>down</td><td class="n">0.905</td><td class="n">0.936</td><td>go</td><td class="n">0.954</td><td class="n">0.721</td></tr>
+<tr><td>left</td><td class="n">0.963</td><td class="n">0.951</td><td>unknown</td><td class="n">0.940</td><td class="n">0.982</td></tr>
+<tr><td>right</td><td class="n">0.994</td><td class="n">0.848</td><td></td><td></td><td></td></tr>
+</table>
+<p class="small">Table 3. Per-class precision and recall of the shipped model on test (τ = 0.67).</p>
+
+<h2>6. Controlled experiment: raw waveform vs log-mel spectrogram</h2>
+<p><b>What changed:</b> only the input. Both runs use the same MLP (two hidden layers of 256, ReLU, dropout 0.2), AdamW at 1e-3, batch 256, 20 epochs,
+cosine schedule, seed 42 and the same epoch-selection rule (lowest validation cross-entropy). The first layer's input width necessarily follows the input
+(16,000 vs 4,040), and each input is standardised with statistics from the training split.</p>
+<table>
+<tr><th>same MLP, input =</th><th class="n">test keyword accuracy</th><th class="n">test false-wake rate</th><th class="n">best epoch (val)</th></tr>
+<tr><td>raw waveform (16,000 values)</td><td class="n">0.05%</td><td class="n">0.16%</td><td class="n">2 / 20</td></tr>
+<tr><td>log-mel spectrogram (40 × 101)</td><td class="n">77.98%</td><td class="n">3.84%</td><td class="n">19 / 20</td></tr>
+</table>
+<p><b>Conclusion.</b> Turning audio into a log-mel spectrogram takes the same network from recognising almost nothing to recognising 78% of keywords.
+The raw network's low false-wake rate is not a success: it comes from almost never predicting a keyword, which is the majority baseline again.</p>
+<p><b>Why the picture helps so much.</b> A raw waveform records the air pressure 16,000 times a second. The same word spoken 5 ms later, slightly
+louder, or by a speaker whose vocal cords are in a different phase produces a completely different list of 16,000 numbers. A fully connected
+layer gives every sample position its own weights, so it would have to learn each word separately at every possible alignment. With 4 M weights
+and 85 k clips it can memorise the training waveforms instead, which is what Figure 2 shows: validation loss rises from epoch 2. The log-mel
+spectrogram removes exactly the information that does not identify a word. It throws away phase, sums energy over 30 ms windows (so a shift of a few
+milliseconds barely changes it), groups frequencies on the mel scale the way human hearing does, and compresses loudness logarithmically. What is left
+is the pattern of resonances (formants) and noise bursts that distinguishes one phoneme from another, in 4× fewer numbers. The MLP still has to learn
+every time position separately; the CNN removes that last burden by sharing its filters across time and frequency, which is worth another 11.8 points
+(77.98% → 89.81% at argmax) with 4.6× fewer parameters.</p>
+<figure><img src="figs/curves.png" style="width:100%"><figcaption>Figure 2. Validation curves for all four main runs. The raw-waveform MLP's validation loss rises from epoch 2 and its false-wake rate climbs with training.</figcaption></figure>
+
+<h2>7. Error analysis (test set, shipped model)</h2>
+<figure><img src="figs/confusion.png" style="width:60%"><figcaption>Figure 4. Test confusion matrix (counts) of the shipped model at τ = 0.67.</figcaption></figure>
+<p><b>1. When the device fails on a keyword, it mostly stays asleep.</b> Of the 534 keyword clips it got wrong, 438 (82%) were classed as <i>unknown</i>
+and only 96 as a different keyword. Missing is the cheaper mistake, so this is the intended behaviour of the threshold. It is uneven, though:
+<i>yes</i> (26.7% missed), <i>go</i> (20.1%) and <i>right</i> (15.2%) are missed far more often than <i>stop</i> (2.2%) or <i>on</i> (3.3%).
+We did not find why <i>yes</i> is missed so often; its precision is 0.993, so the model is cautious on it rather than confused.</p>
+<p><b>2. Keyword confusions sit between words that differ only in one consonant.</b> The two largest confusions are <i>off → on</i> (35 clips) and
+<i>go → down / no</i> (19 + 12). <i>Off</i> and <i>on</i> share the vowel and differ only in the final consonant; <i>go</i> and <i>no</i> share the vowel
+and differ only in the first.</p>
+<p><b>3. False wakes are concentrated on a few words, and most involve /f/.</b> The 123 test false wakes are far from uniform over the 25 unknown words.
+Three words beginning with /f/ (<i>five</i>, <i>forward</i>, <i>four</i>) make up 14% of unknown clips but 48 false wakes (39%), and 43 of those 48 fire
+as <i>on</i>. <i>Learn</i> fires only as <i>left</i> (9 of 9), sharing the /l/ onset. <i>Three</i>, <i>visual</i> and <i>bird</i> never fire.
+Together with <i>off → on</i>, this suggests the model gives little weight to the quiet fricative /f/: lose it, and <i>five, four, forward</i> and
+<i>off</i> all start to look like <i>on</i>. This is a hypothesis consistent with two separate observations; we did not test it directly.</p>
+<table>
+<tr><th>unknown word</th><th class="n">clips</th><th class="n">false wakes</th><th class="n">rate</th><th>fired as</th></tr>
+<tr><td>five</td><td class="n">445</td><td class="n">25</td><td class="n">5.62%</td><td>on ×23, down ×2</td></tr>
+<tr><td>forward</td><td class="n">155</td><td class="n">12</td><td class="n">7.74%</td><td>on ×10, down ×2</td></tr>
+<tr><td>four</td><td class="n">400</td><td class="n">11</td><td class="n">2.75%</td><td>on ×10, off ×1</td></tr>
+<tr><td>eight</td><td class="n">408</td><td class="n">11</td><td class="n">2.70%</td><td>up ×4, off ×4, go ×2, left ×1</td></tr>
+<tr><td>learn</td><td class="n">161</td><td class="n">9</td><td class="n">5.59%</td><td>left ×9</td></tr>
+<tr><td>cat</td><td class="n">194</td><td class="n">9</td><td class="n">4.64%</td><td>go ×5, stop ×3, off ×1</td></tr>
+<tr><td>two</td><td class="n">424</td><td class="n">8</td><td class="n">1.89%</td><td>go ×7, stop ×1</td></tr>
+<tr><td colspan="5" class="small">… 15 further words with 0–7 false wakes each; <i>three, visual, bird</i>: 0. Full table in notebook §9.</td></tr>
+</table>
+<p class="small">Table 4. Test false wakes by the word actually spoken.</p>
+<p><b>4. False wakes are unconfident, which is why the threshold works.</b> Before thresholding, the median top probability of a correct keyword detection
+is 0.9995, but that of a false wake is only 0.69. Most false wakes are hesitant guesses, so a confidence threshold removes them cheaply.</p>
+<p><b>5. Short clips are harder.</b> On clips shorter than one second (padded with silence), keyword accuracy is 75.6% (299 clips) against 87.8% on
+full-length clips (3,775), and the false-wake rate is 2.4% against 1.7%. Short recordings are often cut-off or hurried words, and the padding
+gives the model less speech to work with.</p>
+
+<h2>8. Stretch</h2>
+<h3>8.1 Does a standard image architecture work unchanged?</h3>
+<p>Yes. torchvision's ResNet-18 (random initialisation, untouched apart from the 11-way output; the spectrogram is repeated into 3 channels and not
+resized) was trained with exactly the CNN recipe. It reached 92.0% validation keyword accuracy at 0.65% validation false wakes without a threshold,
+and <b>87.33% / 1.69%</b> on test, against 86.89% / 1.77% for our CNN. It is better, but only by 0.4 points of keyword accuracy, for <b>46× the parameters</b>
+(11.2 M, about 45 MB) and twice the training time. It also reached its best validation loss at epoch 9 and then overfitted. For a device that
+must be small, the image architecture works but is not worth its size.</p>
+<h3>8.2 A stricter false-wake test: words never seen in training</h3>
+<p>Five unknown words were drawn at random with seed 42 (<i>backward, cat, forward, tree, wow</i>) and removed from the training and validation splits
+(7,390 and 831 clips). The same CNN recipe was retrained and its threshold chosen by the same 1% rule on its own validation split (τ = 0.55).
+On the 913 test clips of those five words:</p>
+<table>
+<tr><th>model</th><th class="n">keyword accuracy</th><th class="n">false wake on the 5 held-out words</th><th class="n">false wake on the other 20 unknown words</th></tr>
+<tr><td>CNN that saw all words (τ = 0.67)</td><td class="n">86.89%</td><td class="n">2.96%</td><td class="n">1.60%</td></tr>
+<tr><td>CNN with 5 words held out (τ = 0.55)</td><td class="n">89.79%</td><td class="n">6.35%</td><td class="n">1.68%</td></tr>
+</table>
+<p>Never having heard a word <b>doubles the false-wake rate on it (2.96% → 6.35%)</b>, while the rate on the other 20 words is essentially unchanged
+(1.60% → 1.68%). So the increase is not just a looser threshold. It is concentrated: <i>cat</i> goes from 4.64% to 16.49%, <i>wow</i> from 1.46% to 4.85%,
+<i>backward</i> from 1.21% to 3.64%, while <i>tree</i> is unchanged (0.52%) and <i>forward</i> moves from 7.74% to 5.81% (155 clips, so a few clips
+either way). The <i>unknown</i> class teaches the model to reject the words in it, not “anything that is not a keyword”. Our 1.77% therefore
+<b>understates</b> how often a real device would wake on the open vocabulary of everyday speech.</p>
+
+<h2>9. Limitations</h2>
+<ul>
+<li><b>Clip-level, not streaming.</b> All rates are per one-second clip of an isolated word. A device listens continuously, and the product number is false wakes per hour of audio, which we did not measure. Background noise and conversational speech, where false wakes actually happen, were not tested.</li>
+<li><b>Open vocabulary.</b> As §8.2 shows, the test false-wake rate covers only the 25 words the model was trained to reject; unseen words fire about twice as often.</li>
+<li><b>Threshold transfer.</b> τ gave 0.99% false wakes on validation but 1.77% on test. A deployed threshold needs a margin or a larger, more varied calibration set.</li>
+<li><b>One seed.</b> Every number comes from a single run with seed 42. Differences of under about one point (e.g. CNN vs ResNet-18) may not survive other seeds.</li>
+<li><b>“Small” is relative.</b> 242k parameters (≈1 MB in float32) fit a phone but not the smallest microcontrollers. We did not quantise or measure latency or energy.</li>
+<li><b>Unexplained errors.</b> We could not explain why <i>yes</i> is missed 26.7% of the time, and the /f/ explanation in §7 is a hypothesis, not a tested result.</li>
+<li><b>Hardware.</b> The reported run used an Apple M2 GPU (PyTorch MPS backend), taking about 3.5 hours. On a Colab T4 the notebook uses CUDA. Features are computed on the CPU and seeds are fixed, but GPU arithmetic differs between devices, so digits after the decimal point may differ slightly from the numbers above.</li>
+</ul>
+
+<h2>10. Who covered what</h2>
+<p>Work was divided into seven tasks, assigned one per member at random (shuffle with seed 42). Each member is responsible for explaining their part, and its numbers, in the presentation.</p>
+<table>
+<tr><th style="width:34%">member</th><th>task covered</th><th style="width:16%">report sections</th></tr>
+<tr><td>LOPES JOANA (lead)</td><td>Metrics and baselines: keyword accuracy and false-wake definitions, majority baseline, raw-waveform MLP. Also coordinated the group and the submission.</td><td>1, 3</td></tr>
+<tr><td>BERTHAT ALIX CECILE LUCIENNE LEONIE</td><td>Controlled experiment: raw waveform vs log-mel with the same MLP, and the explanation of why the spectrogram helps.</td><td>6</td></tr>
+<tr><td>Mutuma Isaac Gitonga</td><td>Main model: small CNN, training loop, class-weight comparison, validation threshold.</td><td>4, 5</td></tr>
+<tr><td>MAKSATOV BEKNAZAR</td><td>Log-mel features: MelSpectrogram + AmplitudeToDB, normalisation fitted on the training split only.</td><td>4 (input)</td></tr>
+<tr><td>GAGNY JOSEPH FRANCOIS PAUL ANDRE MARIE</td><td>Stretch experiments (ResNet-18 unchanged, five held-out words) and reproducibility set-up (seeding, end-to-end run).</td><td>8, 9</td></tr>
+<tr><td>MACHIRANT RAFAEL SAMUEL</td><td>Data pipeline: download, padding/trimming to 16,000 samples, short-clip counts, split and speaker-overlap checks.</td><td>2</td></tr>
+<tr><td>서민수</td><td>Error analysis: confusion matrix, false wakes by spoken word, short clips, confidence of errors.</td><td>7</td></tr>
+</table>
+
+<h2>Appendix A. Reproducing the results</h2>
+<p>Open <code>Group8_WakingToOneWord.ipynb</code> in Google Colab, select a T4 GPU runtime and run all cells. It downloads Speech Commands v0.02
+through <code>torchaudio.datasets.SPEECHCOMMANDS</code>, prints the split table, trains every model in this report and prints the headline line
+<code>HEADLINE SmallCNN (tau=0.67): keyword accuracy … | false-wake rate …</code>. Seeds: 42 for Python, NumPy and PyTorch, the shuffling generator
+and the choice of held-out words. cuDNN is set to deterministic mode. The submitted notebook contains the outputs of the run reported here.</p>
+
+
+</body>
+</html>

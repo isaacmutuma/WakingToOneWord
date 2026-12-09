@@ -1,0 +1,6 @@
+.venv/
+SpeechCommands/
+*.tar.gz
+.DS_Store
+.ipynb_checkpoints/
+__pycache__/
