@@ -46,14 +46,3 @@ Dependencies: PyTorch, torchaudio, torchvision, soundfile, NumPy, pandas, scikit
 
 The dataset is not included in this repository.
 
-## Team
-
-| ID | Name | Task |
-|---|---|---|
-| 202600401 | LOPES JOANA (lead) | Metrics and baselines |
-| 202600406 | BERTHAT ALIX CECILE LUCIENNE LEONIE | Controlled experiment: raw waveform vs log-mel |
-| 202555404 | Mutuma Isaac Gitonga | Main model, training, class weights, threshold |
-| 202555457 | MAKSATOV BEKNAZAR | Log-mel features |
-| 202600402 | GAGNY JOSEPH FRANCOIS PAUL ANDRE MARIE | Stretch experiments and reproducibility |
-| 202600407 | MACHIRANT RAFAEL SAMUEL | Data pipeline |
-| 202555337 | 서민수 | Error analysis |
